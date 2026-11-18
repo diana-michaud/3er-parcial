@@ -1,21 +1,24 @@
-﻿namespace Auto_Tactics_CLI;
-
-public class Unit
+﻿public class Unit
 {
-    public string Name;
-    public int Health;
-    public int Damage;
+    public string Name { get; }
+    public int MaxHealth { get; }
+    public int Damage { get; }
 
-    public Unit(string Name, int Health, int Damage)
+    public int Health { get; private set; }
+
+    public bool IsAlive => Health > 0;
+
+    public Unit(string name, int maxHealth, int damage)
     {
-        Name = Name;
-        Health = Health;
-        Damage = Damage;
+        Name = name;
+        MaxHealth = maxHealth;
+        Health = maxHealth;
+        Damage = damage;
     }
-    
-        public void TakeDamage(int amount)
-        {
-            Health -= amount;
-        }
+
+    public void TakeDamage(int amount)
+    {
+        Health = Math.Max(Health - amount, 0);
     }
+}
 
