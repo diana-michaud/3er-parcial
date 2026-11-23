@@ -1,21 +1,8 @@
-﻿Unit archer = new Unit("Arquero", 6, 2);   // vida 6
-archer.TakeDamage(4);
-archer.TakeDamage(4);
-Console.WriteLine(archer.Health);
-Console.WriteLine(archer.IsAlive);
+﻿Unit warrior = new Unit("Guerrero", 12, 4);
+List<Unit> row = new List<Unit>();
+row.Add(warrior);
+row.Add(warrior);
 
-Unit warrior = new Unit("Guerrero", 6, 2);   // vida 6
-warrior.TakeDamage(4);
-warrior.TakeDamage(4);
-Console.WriteLine(warrior.Health);
-Console.WriteLine(warrior.IsAlive);
-
-Unit attacker = warrior;
-Unit defender = archer;
-int turn = 1;
-
-while (attacker.IsAlive && defender.IsAlive)
-{
-    defender.TakeDamage(attacker.Damage);
-    turn++;
-}
+warrior.TakeDamage(5);
+Console.WriteLine(row.Count);
+Console.WriteLine(row[1].Health);

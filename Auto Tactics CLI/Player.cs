@@ -1,23 +1,30 @@
-﻿public class Player
+﻿// Jugador: su oro y su ejército.
+public class Player
 {
-    public int Gold { get; private set; } 
+    private const int ArmyCapacity = 3;
+
+    public int Gold { get; private set; }
+    public Army Army { get; }
+
+    public Player()
+    {
+        Gold = 0;
+        Army = new Army(ArmyCapacity);
+    }
+
     public void Earn(int amount)
     {
-        if (amount > 0) ;
-        {
-    Gold += amount;
-}
+        Gold += amount;
     }
 
-    
-public bool TrySpend (int amount)
-{
-    if (amount > Gold)
+    public bool TrySpend(int amount)
     {
-        return false;
+        // El oro nunca queda negativo: si no alcanza, no se gasta nada.
+        if (amount > Gold)
+        {
+            return false;
+        }
+        Gold -= amount;
+        return true;
     }
-    Gold -= amount;
-    return true;
-}
-
 }
