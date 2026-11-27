@@ -5,12 +5,15 @@ Player player = new Player();
 player.Army.TryAdd(new Unit("Guerrero", 12, 4, 1));
 player.Army.TryAdd(new Unit("Arquero", 6, 2, 1));
 
-// waves[0] es la oleada 1: la lista empieza en 0.
+// Cambia el índice entre 0, 2, 3 y 4 para probar cada oleada:
 Battle battle = new Battle(player.Army, waves[0]);
-view.ShowMessage("Combate contra la oleada 1 (solo ataca el jugador)");
+view.ShowMessage("Combate contra la oleada 1");
 
-for (int i = 0; i < 4; i++)
+while (!battle.IsOver)
 {
     BattleEvent battleEvent = battle.NextTurn();
     view.ShowTurn(battle, battleEvent);
 }
+
+view.ShowResult(battle);
+
