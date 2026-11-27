@@ -1,13 +1,25 @@
 ﻿ConsoleView view = new ConsoleView();
+
+List<Unit> units = new List<Unit>
+{
+    new Warrior(1),
+    new Archer(1),
+    new Mage(1)
+};
+
+foreach (Unit unit in units)
+{
+    view.ShowMessage($"{unit.Name} | Costo {unit.Cost} | Desde el frente: {unit.CanAttackFrom(0)} | Desde la posición 2: {unit.CanAttackFrom(1)}");
+}
+
 List<Army> waves = new WaveData().CreateWaves();
 
 Player player = new Player();
-player.Army.TryAdd(new Unit("Guerrero", 12, 4, 1));
-player.Army.TryAdd(new Unit("Arquero", 6, 2, 1));
+player.Army.TryAdd(new Warrior(1));
+player.Army.TryAdd(new Archer(1));
 
-// Cambia el índice entre 0, 2, 3 y 4 para probar cada oleada:
-Battle battle = new Battle(player.Army, waves[0]);
-view.ShowMessage("Combate contra la oleada 1");
+Battle battle = new Battle(player.Army, waves[ 1 ]);
+view.ShowMessage("Combate contra la oleada 2");
 
 while (!battle.IsOver)
 {
@@ -16,4 +28,3 @@ while (!battle.IsOver)
 }
 
 view.ShowResult(battle);
-
