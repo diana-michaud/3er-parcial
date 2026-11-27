@@ -21,6 +21,13 @@
         return true;
     }
 
+    public Unit RemoveAt(int position)
+    {
+        Unit removed = units[position];
+        units.RemoveAt(position);
+        return removed;
+    }
+
     public Unit GetUnit(int position)
     {
         return units[position];
@@ -32,12 +39,19 @@
         units[first] = units[second]; 
         units[second] = temporary; 
     }
+
     public bool IsDefeated => GetAliveUnits().Count == 0;
    
     // Lugar de la unidad en la fila, contando también a las derrotadas. -1 si no pertenece.
     public int GetPosition(Unit unit)
     {
         return units.IndexOf(unit);
+    }
+
+    // Lugar de la unidad entre las unidades vivas: cuando cae el frente, las de atrás avanzan.
+    public int GetCombatPosition(Unit unit)
+    {
+        return GetAliveUnits().IndexOf(unit);
     }
     
     public List<Unit> GetAliveUnits()

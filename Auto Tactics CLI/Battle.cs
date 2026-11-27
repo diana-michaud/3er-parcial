@@ -40,10 +40,19 @@
 
         int cursor = FindNextAlive(attackers, lastCursor);
         Unit attacker = attackers.GetUnit(cursor);
-        List<Unit> targets = attacker.Attack(defenders);
-        BattleEvent battleEvent = new BattleEvent(attacker, targets, attacker.Damage);
+        int combatPosition = attackers.GetCombatPosition(attacker);
 
-        // Se guarda el cursor del bando que actuó.
+        BattleEvent battleEvent;
+        if (attacker.CanAttackFrom(combatPosition))
+        {
+            List<Unit> targets = attacker.Attack(defenders);
+            battleEvent = new BattleEvent(attacker, targets, attacker.Damage, false);
+        }
+        else
+        {
+            battleEvent = new BattleEvent(attacker, new List<Unit>(), 0, true);
+        }
+
         if (isPlayerTurn)
         {
             playerCursor = cursor;
@@ -58,7 +67,6 @@
         return battleEvent;
     }
 
-    // Siguiente unidad viva después de lastIndex. Al llegar al final de la fila, vuelve al inicio.
     private int FindNextAlive(Army army, int lastIndex)
     {
         int index = (lastIndex + 1) % army.Count;
@@ -69,3 +77,4 @@
         return index;
     }
 }
+

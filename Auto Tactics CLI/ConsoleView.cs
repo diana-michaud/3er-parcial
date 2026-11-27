@@ -1,6 +1,4 @@
-﻿// Vista de consola: muestra el estado del juego y pide acciones.
-// Es la única clase del juego que usa Console (además de ConsoleKit).
-public class ConsoleView
+﻿public class ConsoleView
 {
     private const string DoubleLine = "==================================================================";
     private const string SingleLine = "------------------------------------------------------------------";
@@ -77,12 +75,18 @@ public class ConsoleView
 
     private string FormatUnit(Unit unit)
     {
-        return ConsoleKit.PadRight($"{unit.Name} {unit.Stars}★", UnitTextWidth) + $"{unit.Health}/{unit.MaxHealth}";
+        return ConsoleKit.PadRight(unit.ToString(), UnitTextWidth) + $"{unit.Health}/{unit.MaxHealth}";
     }
 
     private string DescribeTurn(Battle battle, BattleEvent battleEvent)
     {
-        string text = $"Turno {battle.TurnCount} | {Label(battle, battleEvent.Attacker)} ataca a ";
+        string text = $"Turno {battle.TurnCount} | {Label(battle, battleEvent.Attacker)}";
+        if (battleEvent.Blocked)
+        {
+            return text + " no alcanza";
+        }
+
+        text += " ataca a ";
         for (int i = 0; i < battleEvent.Targets.Count; i++)
         {
             Unit target = battleEvent.Targets[i];
@@ -94,8 +98,6 @@ public class ConsoleView
         }
         return text;
     }
-
-    // Etiqueta de bitácora: J = jugador, E = enemigo, seguido del lugar en la fila (desde 1).
     private string Label(Battle battle, Unit unit)
     {
         int position = battle.PlayerArmy.GetPosition(unit);
@@ -106,3 +108,4 @@ public class ConsoleView
         return $"{unit.Name} (E{battle.EnemyArmy.GetPosition(unit) + 1})";
     }
 }
+
