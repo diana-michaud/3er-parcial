@@ -32,7 +32,14 @@
         units[first] = units[second]; 
         units[second] = temporary; 
     }
-
+    public bool IsDefeated => GetAliveUnits().Count == 0;
+   
+    // Lugar de la unidad en la fila, contando también a las derrotadas. -1 si no pertenece.
+    public int GetPosition(Unit unit)
+    {
+        return units.IndexOf(unit);
+    }
+    
     public List<Unit> GetAliveUnits()
     {
         List<Unit> aliveUnits = new List<Unit>();
@@ -46,3 +53,4 @@
         return aliveUnits;
     }
 }
+
