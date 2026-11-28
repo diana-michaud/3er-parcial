@@ -1,5 +1,4 @@
-﻿// Coordina el bucle de juego: preparación, combate y resolución.
-public class Game
+﻿public class Game
 {
     private const int GoldPerRound = 3;
     private const int DamagePerSurvivor = 2;
@@ -11,7 +10,6 @@ public class Game
     private int currentWave = 0;
     private GamePhase phase = GamePhase.Preparation;
 
-    // Resultado del último combate, para la fase de resolución.
     private bool lastBattleWon;
     private int lastSurvivorCount;
 
@@ -43,17 +41,102 @@ public class Game
         }
     }
 
-    // PROVISIONAL: arma una fila fija para poder probar el bucle. Se reemplaza en «Tú haces».
     private void RunPreparation()
     {
         player.Earn(GoldPerRound);
         shop.Refresh();
+        Army wave = waves[currentWave];
 
+        while (phase == GamePhase.Preparation)
+        {
+            view.ShowPreparation(player, shop, wave, currentWave + 1, waves.Count);
+            char action = view.AskAction();
+
+            switch (action)
+            {
+                case 'C':
+                    Buy();
+                    break;
+                case 'V':
+                    Sell();
+                    break;
+                case 'M':
+                    Move();
+                    break;
+                case 'R':
+                    Reroll();
+                    break;
+                case 'B':
+                    StartBattle();
+                    break;
+            }
+        }
+    }
+
+    private void Buy()
+    {
+        int slot = view.AskPosition("Espacio de la tienda", shop.OfferCount);
+        if (shop.TryBuy(slot, player))
+        {
+            return;
+        }
+
+        Unit? offer = shop.GetOffer(slot);
+        if (offer == null)
+        {
+            view.ShowMessage("Ese espacio de la tienda está vacío.");
+        }
+        else if (player.Army.IsFull)
+        {
+            view.ShowMessage("Tu fila está llena.");
+        }
+        else
+        {
+            view.ShowMessage("No tienes oro suficiente.");
+        }
+    }
+
+    private void Sell()
+    {
         if (player.Army.Count == 0)
         {
-            player.Army.TryAdd(new Warrior(1));
-            player.Army.TryAdd(new Archer(1));
+            view.ShowMessage("No tienes unidades para vender.");
+            return;
         }
+
+        int position = view.AskPosition("Posición de la unidad a vender", player.Army.Count);
+        shop.Sell(position, player);
+    }
+
+    private void Move()
+    {
+        if (player.Army.Count < 2)
+        {
+            view.ShowMessage("Necesitas al menos dos unidades para moverlas.");
+            return;
+        }
+
+        int first = view.AskPosition("Primera posición", player.Army.Count);
+        int second = view.AskPosition("Segunda posición", player.Army.Count);
+        player.Army.Swap(first, second);
+    }
+
+    private void Reroll()
+    {
+        if (!shop.TryReroll(player))
+        {
+            view.ShowMessage("No tienes oro suficiente para renovar la tienda.");
+        }
+    }
+
+    private void StartBattle()
+    {
+        if (player.Army.Count == 0)
+        {
+            view.ShowMessage("No puedes iniciar la batalla con la fila vacía.");
+            return;
+        }
+
         phase = GamePhase.Combat;
     }
 
