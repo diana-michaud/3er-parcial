@@ -72,10 +72,34 @@ public class Game
         phase = GamePhase.Resolution;
     }
 
-    // PROVISIONAL: solo muestra lo que guardó el combate y termina la partida. Se reemplaza en «Tú haces».
     private void RunResolution()
     {
-        view.ShowMessage($"Resolución provisional. ¿Ganó el jugador? {lastBattleWon}. Enemigos vivos: {lastSurvivorCount}");
-        phase = GamePhase.Victory;
+        if (!lastBattleWon)
+        {
+            int damage = lastSurvivorCount * DamagePerSurvivor;
+            player.TakeDamage(damage);
+            view.ShowMessage($"Recibes {damage} de daño. Vida: {player.Health}/{player.MaxHealth}.");
+        }
+
+        player.Army.RestoreAll();
+        waves[currentWave].RestoreAll();
+
+        if (player.IsDefeated)
+        {
+            phase = GamePhase.Defeat;
+            return;
+        }
+
+        if (lastBattleWon)
+        {
+            currentWave++;
+            if (currentWave >= waves.Count)
+            {
+                phase = GamePhase.Victory;
+                return;
+            }
+        }
+
+        phase = GamePhase.Preparation;
     }
 }
