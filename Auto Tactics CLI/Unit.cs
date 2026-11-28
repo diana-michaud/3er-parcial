@@ -33,6 +33,11 @@ public abstract class Unit
         Health = Math.Max(Health - amount, 0);
     }
 
+    public void Restore()
+    {
+        Health = MaxHealth;
+    }
+
     public List<Unit> Attack(Army enemies)
     {
         // Toda unidad golpea al enemigo vivo más cercano (el que está al frente).
@@ -54,7 +59,6 @@ public abstract class Unit
     {
         return $"{Name} {Stars}★";
     }
-
 
     private int ApplyStars(int baseValue)
     {

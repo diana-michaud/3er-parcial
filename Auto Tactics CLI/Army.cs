@@ -66,5 +66,12 @@
         }
         return aliveUnits;
     }
-}
 
+    public void RestoreAll()
+    {
+        foreach (Unit unit in units)
+        {
+            unit.Restore();
+        }
+    }
+}
