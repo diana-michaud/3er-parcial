@@ -1,31 +1,80 @@
 ﻿ConsoleView view = new ConsoleView();
-Shop shop = new Shop();
+List<Army> waves = new WaveData().CreateWaves();
 Player player = new Player();
+Shop shop = new Shop();
 
-// 1. Comprar y vender
+Army wave = waves[ 0 ];
 player.Earn(3);
 shop.Refresh();
-bool firstBuy = shop.TryBuy(0, player);
-bool secondBuy = shop.TryBuy(0, player);
-shop.Sell(0, player);
-view.ShowMessage($"1. Comprar: {firstBuy} | Recomprar vacío: {secondBuy} | Oro tras vender: {player.Gold}");
 
-// 2. Renovar hasta quedarse sin oro
-for (int i = 0; i < 4; i++)
+bool battleStarted = false;
+while (!battleStarted)
 {
-    int goldBefore = player.Gold;
-    bool rerolled = shop.TryReroll(player);
-    view.ShowMessage($"2. Reroll {i + 1}: {rerolled} | Oro: {goldBefore} -> {player.Gold}");
+    view.ShowPreparation(player, shop, wave, 1, waves.Count);
+    char action = view.AskAction();
+
+    switch (action)
+    {
+        case 'C':
+            int slot = view.AskPosition("Espacio de la tienda", shop.OfferCount);
+            if (!shop.TryBuy(slot, player))
+            {
+                view.ShowMessage("No se pudo comprar: espacio vacío, fila llena u oro insuficiente.");
+            }
+            break;
+
+        case 'V':
+            if (player.Army.Count == 0)
+            {
+                view.ShowMessage("No tienes unidades para vender.");
+            }
+            else
+            {
+                int sellPosition = view.AskPosition("Posición de la unidad a vender", player.Army.Count);
+                shop.Sell(sellPosition, player);
+            }
+            break;
+
+        case 'M':
+            if (player.Army.Count < 2)
+            {
+                view.ShowMessage("Necesitas al menos dos unidades para moverlas.");
+            }
+            else
+            {
+                int first = view.AskPosition("Primera posición", player.Army.Count);
+                int second = view.AskPosition("Segunda posición", player.Army.Count);
+                player.Army.Swap(first, second);
+            }
+            break;
+
+        case 'R':
+            if (!shop.TryReroll(player))
+            {
+                view.ShowMessage("No tienes oro suficiente para renovar la tienda.");
+            }
+            break;
+
+        case 'B':
+            if (player.Army.Count == 0)
+            {
+                view.ShowMessage("No puedes iniciar la batalla con la fila vacía.");
+            }
+            else
+            {
+                battleStarted = true;
+            }
+            break;
+    }
 }
 
-// 3. Fila llena
-player.Earn(20);
-shop.Refresh();
-shop.TryBuy(0, player);
-shop.TryBuy(1, player);
-shop.TryBuy(2, player);
+Battle battle = new Battle(player.Army, wave);
+view.ShowMessage("¡Comienza el combate!");
 
-shop.Refresh();
-int goldBeforeFull = player.Gold;
-bool buyWhenFull = shop.TryBuy(0, player);
-view.ShowMessage($"3. Compra con fila llena: {buyWhenFull} | Oro: {goldBeforeFull} -> {player.Gold}");
+while (!battle.IsOver)
+{
+    BattleEvent battleEvent = battle.NextTurn();
+    view.ShowTurn(battle, battleEvent);
+}
+
+view.ShowResult(battle);
